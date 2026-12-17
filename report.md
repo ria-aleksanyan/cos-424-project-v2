@@ -28,7 +28,7 @@ Ego4D supplies the Forecasting Hands and Objects annotations. Each action is joi
 
 ![37 shared verbs, train and validation](figures/shared-verbs.png)
 
-The narration file has 2,515,187 sentences. The action files have 97,001 rows. Two hundred nineteen videos sit in both splits and are removed, leaving 659 training videos and 263 validation videos. The join that remains has 44,392 rows, of which 17,604 are ambiguous. The 26,788 scoring rows cover 922 videos, 189 participants, and 112 Ego4D verbs. The median leftover is 4 words on the scoring rows and 5 words on all 44,392 joined rows.
+The narration file has 2,515,187 sentences. The action files have 97,001 rows. Two hundred nineteen videos sit in both splits and are removed, leaving 659 training videos and 263 validation videos. The join that remains has 44,392 rows, of which 17,604 are ambiguous. The 44,392 joined rows cover 922 videos and 189 participants. The 26,788 scoring rows cover 112 Ego4D verbs. The median leftover is 4 words on the scoring rows and 5 words on all 44,392 joined rows.
 
 The models see only the 37 shared verbs. That cut leaves 7,790 training rows, covering all 37 verbs, and 2,821 validation rows, covering 34 of the 37. Eight training leftovers are empty. No validation leftover in this cut is empty.
 
@@ -57,7 +57,7 @@ The word-count model is TF-IDF unigrams and bigrams plus logistic regression. Th
 
 Settings are chosen with five-fold stratified macro-F1 on the training rows. Logistic regression tries `C` in {0.01, 0.1, 1, 10} and class weight in {none, balanced}. The perceptron tries one hidden layer of width 64 against two layers of width 64, with L2 penalties 0.01 and 0.1. A verb with fewer than five training rows stays in every training fold, because five stratified folds cannot hold it out. Those verbs are catch (3 rows), wave (2), clap (1), and point (1). The chosen settings, and their training macro-F1, are word count at `C` 10 with no class weight (0.276), the embedding at `C` 10 with no class weight (0.254), the word perceptron at one layer of width 64 and penalty 0.01 (0.226), and the embedding perceptron at two layers of width 64 and penalty 0.01 (0.187). *C sweep on the Ego4D training rows* plots the logistic curve at class weight none. The curve is still rising at `C` 10.
 
-Macro-F1 uses the labels present in the rows being scored. A second comparison restricts Ego4D validation and AgiBot to the verbs that appear in both, so the drop is not an artifact of the three verbs missing from validation.
+Macro-F1 uses the labels present in the rows being scored. A second comparison restricts Ego4D validation and AgiBot to the 19 verbs present in both. Three of the 37 never appear in validation, and 15 other validation verbs never appear in the agreed commands.
 
 ## Results
 
@@ -85,7 +85,7 @@ Dropping validation rows whose participant also appears in training leaves 627 r
 | Word perceptron | 0.070 | 0.068 | 0.055 | 0.036 |
 | Embedding perceptron | 0.073 | 0.075 | 0.066 | 0.035 |
 
-The Ego4D columns use all 2,821 validation rows and the 627 rows that remain after the participant cut. The AgiBot column uses all 19,063 agreed commands. The same-verb drop is the home macro-F1 on the shared verbs minus the AgiBot macro-F1. For the tuned word count that home figure is 0.108 and the AgiBot figure is 0.094. For the tuned embedding the pair is 0.110 and 0.070.
+The Ego4D columns use all 2,821 validation rows and the 627 rows that remain after the participant cut. The AgiBot column uses all 19,063 agreed commands. The same-verb drop is the macro-F1 on the 1,942 validation rows whose verb is one of the 19 verbs present in both validation and the agreed commands, minus the AgiBot macro-F1. For the tuned word count that home figure is 0.108 and the AgiBot figure is 0.094. For the tuned embedding the pair is 0.110 and 0.070.
 
 On the robot commands the order reverses. *Which reading carries the score* plots the two tuned linear models. The word-count bar is about as tall on AgiBot as on Ego4D validation. The embedding bar drops. Accuracy moves with that story for the embedding, from 0.171 at home to 0.109 on AgiBot, and the tuned word count moves from 0.164 to 0.174. The word perceptron reaches 0.316 accuracy and only 0.055 macro-F1, so its extra correct commands are concentrated on frequent verbs. Tuning is what lets the word count travel: the untuned word count drops 0.067 on the same-verb comparison, and the tuned word count drops 0.014.
 
@@ -110,3 +110,27 @@ The 17,604 ambiguous joins are excluded. If those windows are the harder sentenc
 ## Conclusion
 
 A few of the 37 verbs are recovered from the leftover at home, and most are not. On Ego4D validation the tuned embedding is ahead of the tuned word count, 0.106 against 0.088. On the 19,063 agreed robot commands the word count is the reading that still matches its home score. Its same-verb macro-F1 drops by 0.014, from 0.108 to 0.094. The embedding's same-verb macro-F1 drops by 0.040, from 0.110 to 0.070. Most robot commands are still missed. The leftover carries a weak name for the verb, and a count of the remaining words carries more of that name onto a robot command than a frozen sentence embedding does.
+
+How We Used GenAI:
+
+Idea generation– Before the join, we tried alternative verb groupings and analysis angles on the shared Ego4D–AgiBot verbs.
+
+Coding– Scaffolded the join script, the filtering (ambiguous joins held out, overlap videos removed), the word and embedding perceptrons, and the C-sweep on the training rows.
+
+Feedback.--Reviewed the report against the six-section rubric, critiqued figures such as which reading carries the score, and checked the same-verb-drop design.
+
+Other– Summarized the Ego4D and AgiBot docs, drafted the oral-slides outline , and helped explain the confusion-matrix errors.
+
+
+AI Verification:
+
+How AI model responses were verified: join outputs were cross-checked against the known 37 shared verbs and the 19,063 agreed commands; the C value selected by the sweep was confirmed by an independent re-run on the training rows; per-verb F1 scores were recomputed from the saved predictions rather than taken from printed output; and any filtering code suggested by the model was diffed against the hand-written version on a sample of rows before use. 
+Noteworthy limitations: the model occasionally hallucinated Ego4D schema fields and AgiBot command formats not present in the actual files; it produced code that passed syntax checks but broke training logic; and it had no knowledge that the 37-verb overlap was derived from the data files themselves, so claims about data coverage had to be validated directly.
+
+Description of Each Person’s Contribution:
+
+Naomi handled the Ego4D and AgiBot join, the 37 shared verbs, the filtering pipeline, and the label files.
+
+Ria was in charge of the perceptrons, the C sweep, the robustness checks, and the confusion matrices.
+
+We split the report. Naomi wrote the methods and data sections. Ria wrote the results and limitations.
