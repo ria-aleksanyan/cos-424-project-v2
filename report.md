@@ -1,5 +1,9 @@
 # Can leftover words still name the verb?
 
+# Link to the GitHub repo
+
+https://github.com/ria-aleksanyan/cos-424-project-v2
+
 After the verb is removed from a sentence, do the remaining words still name that action? This report asks that question on Ego4D home narrations, then asks whether a labeler trained only on those narrations can name the verb of an AgiBot robot command. The figures cited below are the charts saved in `analysis.ipynb`. The join and the verb list live in `src/eg04d_join.py`. The fitting, the tuning, and the scores live in `src/verb_pipeline.py`.
 
 ## Research question
