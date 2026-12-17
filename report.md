@@ -97,8 +97,6 @@ Training cross-validation sits far above the validation score. The chosen word c
 
 ## Limitations
 
-The narration file is licensed and is not in this folder, so a fresh run of the notebook stops when it looks for that file. The saved notebook still shows the join, the figures, and the tables from the run that had the file.
-
 Three of the 37 verbs never appear in the validation rows. A macro-F1 on all validation rows is a different average from a macro-F1 on the AgiBot commands. The same-verb drop is the comparison that answers the second question.
 
 The 17,604 ambiguous joins are excluded. If those windows are the harder sentences, the scored rows are the easier ones. The strip can leave a different verb in the sentence. The hold example in *Before and after the strip* still says "picks." The robot score depends on reader agreement, and 386 disagreements were left out. A home narration and a robot command remain different kinds of text after the verb is removed. The embedding was not fine-tuned. The logistic grid stops at `C` 10 while the training curve is still rising, which is one reason the cross-validation score is so far above the validation score. The perceptron uses early stopping, so its cross-validation protocol is not the same five frozen folds as the logistic regression.
