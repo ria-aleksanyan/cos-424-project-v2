@@ -14,10 +14,6 @@ Household tasks such as pouring, opening, and moving an object are written down 
 
 If the leftover text still names the action, the verb is recoverable from the other words, and a labeler can be stopped from copying the answer out of the sentence. If the leftover text does not name the action, a home narration and a robot command do not share a usable description once the verb token is gone. That is the transfer the three questions measure. The skill name on a robot action is not used as the label. Two readers assign the verb, and only their agreements are scored.
 
-## What changed after Milestone 2
-
-The three questions are the ones in the proposal. The repository contains no written feedback from the course staff. The analysis follows the proposal, with these changes. The label set is the 37 verbs whose Ego4D taxonomy head is also an AgiBot skill name. Videos that appear in both the training file and the validation file are removed before any count or model. The robot test is the 19,063 commands on which both readers chose the same verb, rather than a small hand-labeled sample. A rule and two perceptrons sit beside the two logistic regressions. Settings are chosen on the Ego4D training rows only, then frozen.
-
 ## Data
 
 Ego4D supplies the Forecasting Hands and Objects annotations. Each action is joined to the narration whose timestamp falls inside the action window and is closest to the middle of that window. A second sentence within 0.75 seconds of that choice is marked ambiguous and left out of every score. A leading camera-wearer tag is removed. The labeled verb is deleted, including the synonyms inside a label such as `take (pick, grab, get)` and the irregular and regular forms of that verb. The chart *From raw actions to the 37-verb split* counts this filter. *Narrations per video* counts the narration file before the join. *37 shared verbs, train and validation* counts the 37 verbs on the leakage-free scoring rows.
