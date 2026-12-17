@@ -111,23 +111,21 @@ The 17,604 ambiguous joins are excluded. If those windows are the harder sentenc
 
 A few of the 37 verbs are recovered from the leftover at home, and most are not. On Ego4D validation the tuned embedding is ahead of the tuned word count, 0.106 against 0.088. On the 19,063 agreed robot commands the word count is the reading that still matches its home score. Its same-verb macro-F1 drops by 0.014, from 0.108 to 0.094. The embedding's same-verb macro-F1 drops by 0.040, from 0.110 to 0.070. Most robot commands are still missed. The leftover carries a weak name for the verb, and a count of the remaining words carries more of that name onto a robot command than a frozen sentence embedding does.
 
-How We Used GenAI:
+## How we used GenAI
 
-Idea generation– Before the join, we tried alternative verb groupings and analysis angles on the shared Ego4D–AgiBot verbs.
+Idea generation. Before the join, we tried alternative verb groupings and analysis angles on the shared Ego4D–AgiBot verbs.
 
-Coding– Scaffolded the join script, the filtering (ambiguous joins held out, overlap videos removed), the word and embedding perceptrons, and the C-sweep on the training rows.
+Coding. Scaffolded the join script, the filtering (ambiguous joins held out, overlap videos removed), the word and embedding perceptrons, and the C-sweep on the training rows.
 
-Feedback.--Reviewed the report against the six-section rubric, critiqued figures such as which reading carries the score, and checked the same-verb-drop design.
+Feedback. Reviewed the report against the six-section rubric, critiqued figures such as which reading carries the score, and checked the same-verb-drop design.
 
-Other– Summarized the Ego4D and AgiBot docs, drafted the oral-slides outline , and helped explain the confusion-matrix errors.
+Other. Summarized the Ego4D and AgiBot docs, drafted the oral-slides outline, and helped explain the confusion-matrix errors.
 
+## AI verification
 
-AI Verification:
+How AI model responses were verified: join outputs were cross-checked against the known 37 shared verbs and the 19,063 agreed commands; the C value selected by the sweep was confirmed by an independent re-run on the training rows; per-verb F1 scores were recomputed from the saved predictions rather than taken from printed output; and any filtering code suggested by the model was diffed against the hand-written version on a sample of rows before use. Noteworthy limitations: the model occasionally hallucinated Ego4D schema fields and AgiBot command formats not present in the actual files; it produced code that passed syntax checks but broke training logic; and it had no knowledge that the 37-verb overlap was derived from the data files themselves, so claims about data coverage had to be validated directly.
 
-How AI model responses were verified: join outputs were cross-checked against the known 37 shared verbs and the 19,063 agreed commands; the C value selected by the sweep was confirmed by an independent re-run on the training rows; per-verb F1 scores were recomputed from the saved predictions rather than taken from printed output; and any filtering code suggested by the model was diffed against the hand-written version on a sample of rows before use. 
-Noteworthy limitations: the model occasionally hallucinated Ego4D schema fields and AgiBot command formats not present in the actual files; it produced code that passed syntax checks but broke training logic; and it had no knowledge that the 37-verb overlap was derived from the data files themselves, so claims about data coverage had to be validated directly.
-
-Description of Each Person’s Contribution:
+## Description of each person's contribution
 
 Naomi handled the Ego4D and AgiBot join, the 37 shared verbs, the filtering pipeline, and the label files.
 
